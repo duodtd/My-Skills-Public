@@ -1,0 +1,4 @@
+interface:
+  display_name: "产品分析与36秒泰语营销脚本"
+  short_description: "分析产品卖点，编写3段各12秒的泰语口播与字幕，附中文分镜和声音说明"
+  default_prompt: "使用 $product-marketing-script-36s 分析我提供的产品，编写总长36秒、分3段且每段12秒的Seedance营销视频提示词，每段最多4张参考图，泰语口播与字幕，中文分镜说明，无背景音乐，便于三段拼接。"

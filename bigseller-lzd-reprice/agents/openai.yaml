@@ -1,0 +1,4 @@
+interface:
+  display_name: "LZD 在线产品高于原价处理"
+  short_description: "按 SKU 调价表修改 Lazada 在售原价与促销价，备份并集中核验"
+  default_prompt: "使用 $bigseller-lzd-reprice 按提供的调价表处理 LZD 在售商品原价和促销价。"

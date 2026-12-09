@@ -1,0 +1,6 @@
+interface:
+  display_name: "⭐ [BigSeller] SP 标题更新"
+  short_description: "按 SKU 和店铺批量更新 Shopee 在线产品泰文标题"
+  default_prompt: "使用 $bigseller-sp-title-update 读取我提供的标题数据，并按 SKU 和店铺更新 BigSeller Shopee 在线产品名称。"
+policy:
+  allow_implicit_invocation: true

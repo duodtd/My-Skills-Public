@@ -1,0 +1,3 @@
+interface:
+  display_name: "站斧页面操作"
+  short_description: "通过17类页面入口和AI补充逻辑，操作站斧店铺网页并核验结果"

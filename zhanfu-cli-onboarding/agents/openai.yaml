@@ -1,0 +1,3 @@
+interface:
+  display_name: "站斧首次安装引导"
+  short_description: "确认站斧版本和登录状态，安装并检查CLI，展示店铺与页面操作示例"

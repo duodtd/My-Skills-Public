@@ -1,0 +1,7 @@
+interface:
+  display_name: "⭐ [BigSeller] SP 商品淘汰"
+  short_description: "扫描淘汰表并按 SKU 下架 BigSeller SP 店铺售完商品"
+  default_prompt: "使用 $bigseller-sp-taotai 扫描我提供的淘汰表并列出店铺；若我未指定店铺，先让我选择，再处理对应 SKU。"
+
+policy:
+  allow_implicit_invocation: true

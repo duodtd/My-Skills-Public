@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "purpose": "Previously verified search hints only; verify live exact SKU and warehouse before use.",
+  "scope": {
+    "origin": "https://www.bigseller.pro",
+    "platform": "shopee",
+    "warehouseName": "TH",
+    "sourceWorkbook": null,
+    "accountId": null
+  },
+  "entries": []
+}

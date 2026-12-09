@@ -1,0 +1,7 @@
+{
+  "name": "zhanfu-page-skill",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "dependencies": { "playwright": "1.63.0" }
+}

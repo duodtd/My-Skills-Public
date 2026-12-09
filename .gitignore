@@ -1,0 +1,36 @@
+# Codex-managed system skills are installed with Codex and should not be backed up.
+.system/
+
+# Credentials and local secrets.
+**/.env
+**/.env.*
+!**/.env.example
+**/auth.json
+**/*credential*
+**/*secret*
+**/*token*
+**/*.pem
+**/*.key
+**/id_rsa*
+**/id_ed25519*
+
+# Local caches and editor/OS files.
+**/__pycache__/
+**/*.py[cod]
+**/.DS_Store
+**/Thumbs.db
+**/.idea/
+**/.vscode/
+**/*.tmp
+**/~$*
+
+# Local runtime data
+node_modules/
+work/
+outputs/
+*.log
+*.xlsx
+*.xls
+*.zip
+*.har
+thai-shopee-content/references/TH热搜词表.csv

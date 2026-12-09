@@ -1,0 +1,3 @@
+interface:
+  display_name: "⭐ [BigSeller] SP 定时发布（兼容入口）"
+  short_description: "沿用合并后的草稿技能，只逐店定时发布并统计任务提交结果"

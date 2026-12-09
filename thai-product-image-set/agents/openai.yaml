@@ -1,0 +1,4 @@
+interface:
+  display_name: "泰文商品图套装"
+  short_description: "依据本地产品实物素材生成9张泰文商品图，核对结构、文案与尺寸并保存"
+  default_prompt: "使用 $thai-product-image-set，为我提供的产品文件夹生成一套9张泰文商品图，以实物为准并保存到改图目录。"

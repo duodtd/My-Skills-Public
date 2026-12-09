@@ -1,0 +1,4 @@
+interface:
+  display_name: "⭐ [Shopee] 活动报名表"
+  short_description: "逐店拼接折扣表、匹配活动价、删除未匹配行并拆分为最多五千行的报名表"
+  default_prompt: "使用 $sp-huodong-baoming 处理我指定目录中的 SP 活动报名表，执行我点名的步骤；只有要求全流程时才依次完成全部步骤。"

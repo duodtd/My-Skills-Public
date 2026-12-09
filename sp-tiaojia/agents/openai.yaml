@@ -1,0 +1,4 @@
+interface:
+  display_name: "⭐ [调价] SP 店铺文件"
+  short_description: "按指令独立执行本地 SP 调价，或合并清理店铺报告并核验结果"
+  default_prompt: "使用 $sp-tiaojia 按我的指令只执行 SP 调价或只处理店铺报告，并汇报核验结果。"

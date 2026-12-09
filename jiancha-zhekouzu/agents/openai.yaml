@@ -1,0 +1,4 @@
+interface:
+  display_name: "⭐ [折扣] 库存商品汇总"
+  short_description: "合并库存与店铺商品表，并按唯一SKU筛选及回填库存"
+  default_prompt: "使用 $jiancha-zhekouzu 处理 SP 店铺的库存清单和商品汇总。"

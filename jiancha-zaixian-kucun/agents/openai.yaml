@@ -1,0 +1,4 @@
+interface:
+  display_name: "⭐ [BigSeller] SP 在线库存检查"
+  short_description: "对照仓库可用库存检查 Shopee 在线商品，并按授权修正和汇总"
+  default_prompt: "使用 $jiancha-zaixian-kucun，按我提供的上库存表检查在线库存，并按我的授权处理差异。"

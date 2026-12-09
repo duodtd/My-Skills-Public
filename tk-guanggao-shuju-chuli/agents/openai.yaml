@@ -1,0 +1,4 @@
+interface:
+  display_name: "⭐ [广告] TK 数据处理"
+  short_description: "批量精简 TK 周月广告表为五列，转换数值并按店铺命名核验"
+  default_prompt: "使用 $tk-guanggao-shuju-chuli 处理 E:\\广告数据源 下各 TK 店铺的周/月广告数据。"

@@ -1,0 +1,4 @@
+interface:
+  display_name: "⭐ [BigSeller] SP 在线调价"
+  short_description: "按表更新 Shopee 促销价，支持无促销价选活动及按授权同步换组，集中核验汇总"
+  default_prompt: "使用 $bigseller-sp-price-update，按我提供的调价表、指定店铺和当前筛选范围更新促销价；无促销价商品选择可用活动，按已授权的规则在商品行同步后换组，最后集中核验并交付结果报告。"

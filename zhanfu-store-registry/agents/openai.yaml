@@ -1,0 +1,4 @@
+interface:
+  display_name: "⭐ [店铺] 站斧登记"
+  short_description: "维护站斧店铺登记，保存环境名和 ID，记录新店并核对分组数量"
+  default_prompt: "Use $zhanfu-store-registry to record newly opened ZhanFu stores and show the updated registry."

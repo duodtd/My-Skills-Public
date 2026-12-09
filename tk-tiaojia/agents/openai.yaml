@@ -1,0 +1,4 @@
+interface:
+  display_name: "⭐ [调价] TK 店铺文件"
+  short_description: "合并本地 TikTok 店铺导出表并批量改价、筛选和核验"
+  default_prompt: "使用 $tk-tiaojia 合并并处理指定目录中的 TK 店铺调价文件。"
