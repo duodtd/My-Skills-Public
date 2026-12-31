@@ -14,9 +14,7 @@ Shopee批量导入表生成工具（通用版本）
       导出文件:    {产品编号}_导出.xlsx
   固定素材:   W:\TH1\自动素材\
     模板:       import_template_CN.xlsx
-    店铺表:     店铺表.xlsx
-    价格表:     价格表.xlsx
-    类目表:     Shopee_Category_类目表_泰文.xlsx
+    店铺、价格、类目只读金山文档《新品导入信息表》，见 kdocs_inputs.py
     分类覆盖:   workspace\category_override.json
   输出目录:   W:\TH1\自动素材\生成文件\
 
@@ -74,9 +72,6 @@ IMAGE_LINK_FILE = BATCH_DIR / f"图片链接{BATCH_NO}.xlsx"
 # 固定素材路径
 ASSET_DIR = ARGS.asset_dir
 TEMPLATE_FILE = ASSET_DIR / "import_template_CN.xlsx"
-STORE_FILE = ASSET_DIR / "店铺表.xlsx"
-PRICE_FILE = ASSET_DIR / "价格表.xlsx"
-CATEGORY_FILE = ASSET_DIR / "Shopee_Category_类目表_泰文.xlsx"
 OUTPUT_DIR = ARGS.output_dir or (ASSET_DIR / "生成文件")
 CATEGORY_OVERRIDE_FILE = ASSET_DIR / "workspace" / "category_override.json"
 
@@ -112,14 +107,12 @@ def load_category_override():
         return {}
 
 
-def read_store_table():
+def read_store_table(rows):
     """读取店铺表，返回店铺信息列表"""
-    wb = openpyxl.load_workbook(str(STORE_FILE), read_only=True)
-    ws = wb.active
 
     stores = []
     seen_names = set()
-    for row_idx, row in enumerate(ws.iter_rows(min_row=2, values_only=True), start=2):
+    for row_idx, row in enumerate(rows[1:], start=2):
         if not row[0]:
             continue
         if len(row) < 2 or not row[1]:
@@ -139,7 +132,6 @@ def read_store_table():
             'suffix': str(row[3]).strip() if row[3] else '',
             'discount_id': str(row[4]).strip() if row[4] else '',
         })
-    wb.close()
     return stores
 
 
@@ -152,44 +144,43 @@ def import_dimension(raw):
         return None
 
 
-def read_price_table():
+def read_price_table(table):
     """读取价格表，返回 (prices_dict, not_sell_list)"""
-    wb = openpyxl.load_workbook(str(PRICE_FILE), read_only=True)
-    ws = wb['单个SKU']
 
     prices = {}
     not_sell = []
-    rows = iter(ws.values)
+    rows = iter(table)
     headers = [str(value).strip() for value in next(rows)]
     fields = ['SKU', '定价', '重量（g）*', '长（cm）', '宽（cm）', '高（cm）']
     invalid = [name for name in fields if headers.count(name) != 1]
     if invalid:
-        wb.close()
         raise ValueError(f"价格表必需表头缺失或重复: {invalid}")
     columns = [headers.index(name) for name in fields]
-    for row in rows:
+    seen = set()
+    for line, row in enumerate(rows, 2):
         raw_sku, price, weight, length, width, height = (row[i] for i in columns)
         if not raw_sku:
             continue
         sku = str(raw_sku).strip()
+        if sku in seen:
+            raise ValueError(f"价格表第 {line} 行 SKU 重复: {sku}")
+        seen.add(sku)
 
         if isinstance(price, str) and '不卖' in price:
             not_sell.append(sku)
             continue
-        if sku in prices:
-            raise ValueError(f"价格表 SKU 重复: {sku}")
         prices[sku] = {
+            'source_row': line,
             'price': price,
             'weight': weight,
             'length': import_dimension(length),
             'width': import_dimension(width),
             'height': import_dimension(height),
         }
-    wb.close()
     return prices, not_sell
 
 
-def read_categories():
+def read_categories(rows):
     """读取分类表，建立多层索引映射。
 
     返回 dict:
@@ -198,18 +189,25 @@ def read_categories():
       id_to_path:      分类ID -> 完整路径字符串
       all_cats:        全部记录列表
     """
-    wb = openpyxl.load_workbook(str(CATEGORY_FILE), read_only=True)
-    ws = wb.active
-
     leaf_to_entries = defaultdict(list)
     path_to_ids = defaultdict(list)
     id_to_path = {}
+    id_to_english = {}
     all_cats = []
 
-    for row in ws.iter_rows(min_row=2, values_only=True):
-        if not row[5]:
+    # kdocs_inputs 已按表头提取泰文五级、ID、英文五级，不含预售列。
+    for line, row in enumerate(rows[1:], 2):
+        if not any(row):
             continue
+        if not row[5]:
+            raise ValueError(f"类目表第 {line} 行缺少类目ID")
         cat_id = str(row[5]).strip()
+        if not cat_id.isdigit() or cat_id in id_to_path:
+            raise ValueError(f"类目表第 {line} 行类目ID无效或重复: {cat_id}")
+        english = ' > '.join(str(x).strip() for x in row[6:11] if x and str(x).strip() != '—')
+        if not english or not row[0] or str(row[0]).strip() == '—':
+            raise ValueError(f"类目表第 {line} 行缺少泰文或英文路径")
+        id_to_english[cat_id] = english
         path_parts = []
         for cell in row[:5]:
             if cell and str(cell).strip() and str(cell).strip() != '—':
@@ -217,7 +215,7 @@ def read_categories():
         if path_parts:
             leaf = path_parts[-1]
             path_str = ' > '.join(path_parts)
-            leaf_to_entries[leaf].append({'id': cat_id, 'path': path_str})
+            leaf_to_entries[leaf].append({'id': cat_id, 'path': path_str, 'path_en': english})
             path_to_ids[path_str].append(cat_id)
             id_to_path[cat_id] = path_str
             all_cats.append({
@@ -225,8 +223,8 @@ def read_categories():
                 'leaf': leaf,
                 'path': path_str,
                 'path_parts': path_parts,
+                'path_en': english,
             })
-    wb.close()
     duplicate_leaves = sum(1 for entries in leaf_to_entries.values() if len(entries) > 1)
     print(
         f"[INFO] 读取到 {len(leaf_to_entries)} 个末级分类, "
@@ -236,6 +234,7 @@ def read_categories():
         'leaf_to_entries': dict(leaf_to_entries),
         'path_to_ids': dict(path_to_ids),
         'id_to_path': id_to_path,
+        'id_to_english': id_to_english,
         'all_cats': all_cats,
     }
 
@@ -694,7 +693,7 @@ def main():
 
     # 1. 前置检查
     required_paths = [
-        MATERIAL_DIR, IMAGE_LINK_FILE, TEMPLATE_FILE, STORE_FILE, PRICE_FILE, CATEGORY_FILE,
+        MATERIAL_DIR, IMAGE_LINK_FILE, TEMPLATE_FILE,
     ]
     missing_paths = [str(path) for path in required_paths if not path.exists()]
     if missing_paths:
@@ -706,19 +705,22 @@ def main():
     # 2. 读取所有输入数据
     category_override = load_category_override()
 
-    print("[INFO] 读取店铺表...")
-    stores = read_store_table()
-    print(f"[INFO] 共 {len(stores)} 个店铺")
+    from kdocs_inputs import read_online, LINK
+    print(f"[INFO] 正在只读金山文档《新品导入信息表》 {LINK}", flush=True)
+    try:
+        tables, online_source = read_online()
+        stores = read_store_table(tables['店铺表'])
+        prices, not_sell_skus = read_price_table(tables['价格表'])
+        categories_map = read_categories(tables['类目表'])
+    except (KeyError, TypeError, ValueError, InvalidOperation) as exc:
+        print(f"[ERROR] 在线输入读取或校验失败，已停止，未回退本地表。{exc}")
+        return 2
+    print(f"[INFO] 金山文档版本 {online_source['version']}，有效记录 {online_source['rows']}")
     if not stores:
         print("[ERROR] 店铺表没有可用店铺")
         return 2
 
-    print("[INFO] 读取价格表...")
-    prices, not_sell_skus = read_price_table()
     print(f"[INFO] 共 {len(prices)} 个SKU，{len(not_sell_skus)} 个'单个不卖'")
-
-    print("[INFO] 读取分类表...")
-    categories_map = read_categories()
 
     print("[INFO] 读取图片链接...")
     image_links = read_image_links()
@@ -773,8 +775,10 @@ def main():
                     'product': product_code,
                     'export_id': export_id,
                     'export_path': categories_map['id_to_path'].get(export_id),
+                    'export_path_en': categories_map['id_to_english'].get(export_id),
                     'material_id': material_id,
                     'material_path': categories_map['id_to_path'].get(material_id),
+                    'material_path_en': categories_map['id_to_english'].get(material_id),
                 })
             else:
                 cat_id = export_id or material_id
@@ -794,6 +798,7 @@ def main():
         category_selections[product_code] = {
             'id': cat_id,
             'path': categories_map['id_to_path'].get(cat_id),
+            'path_en': categories_map['id_to_english'].get(cat_id),
             'source': category_source,
             'requires_semantic_review': category_source != 'override',
         }
@@ -847,7 +852,8 @@ def main():
             try:
                 calculate_price(price_data['price'])
             except ValueError as exc:
-                data_errors.append({'product': product_code, 'sku': sku, 'reason': str(exc)})
+                data_errors.append({'product': product_code, 'sku': sku,
+                                    '价格表行号': price_data['source_row'], 'reason': str(exc)})
             missing_dims = [
                 field for field in ('weight', 'length', 'width', 'height')
                 if price_data[field] is None
@@ -855,6 +861,7 @@ def main():
             if missing_dims:
                 data_errors.append({
                     'product': product_code, 'sku': sku,
+                    '价格表行号': price_data['source_row'],
                     'reason': '重量/长/宽/高不完整', 'missing': missing_dims,
                 })
 
@@ -868,6 +875,7 @@ def main():
     hard_errors.extend({'reason': '导出分类与素材分类冲突', **item} for item in category_conflicts)
 
     preflight = {
+        'online_source': online_source,
         'status': 'failed' if hard_errors else 'passed',
         'batch': BATCH_NO,
         'products_ready': len(product_info_map),
@@ -881,7 +889,7 @@ def main():
     if hard_errors:
         for issue in hard_errors[:20]:
             print(f"[ERROR] {issue}")
-        print(f"[提示] 修正输入或更新分类覆盖后重跑：{CATEGORY_OVERRIDE_FILE}")
+        print(f"[提示] 价格或包装请核对在线价格表 {LINK}，分类问题核对类目与覆盖配置 {CATEGORY_OVERRIDE_FILE}")
         return 2
 
     if not product_info_map:
@@ -941,6 +949,7 @@ def main():
 
     # 5. 保存报告
     report = {
+        'online_source': online_source,
         'status': 'generated_o_blank',
         'batch': BATCH_NO,
         'stores': store_results,

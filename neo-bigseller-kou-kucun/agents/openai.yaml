@@ -1,0 +1,3 @@
+interface:
+  display_name: "BigSeller 扣库存与盘货单"
+  short_description: "识别图片 SKU，记录扣减前库存，按需清零整仓可用并逐个匹配最新盘货单"

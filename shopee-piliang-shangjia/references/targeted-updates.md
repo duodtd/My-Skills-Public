@@ -12,7 +12,7 @@
 
 1. 按 `category-selection.md` 验证用户所选 ID 的完整路径。
 2. 只改 D 列对应产品的 A 列，所有在售变体、所有指定批次店铺同步。B–AE 和其他产品 A 列必须不变。
-3. 同步 `category_override.json` 的该产品条目和 `report_{批次}.json` 的 `category_selections` 对应 ID、路径、来源、复核标记；保留其他条目及历史生成状态。不得仅更新表而遗漏覆盖配置。
+3. 同步 `category_override.json` 的该产品条目和 `report_{批次}.json` 的 `category_selections` 对应 ID、泰文路径 path、英文复核路径 path_en、来源、复核标记；保留其他条目及历史生成状态。不得仅更新表而遗漏覆盖配置。
 4. 不为局部分类变更改写泰文素材，不清空 O 列，不调用生成器实际生成命令。
 
 ## 图片刷新与填充

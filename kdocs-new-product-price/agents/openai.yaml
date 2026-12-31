@@ -1,0 +1,4 @@
+interface:
+  display_name: "金山文档 · 新品价格表更新"
+  short_description: "按盘货单中英SKU底色更新在线新品价格表，核对重复项并报告缺失的包装信息"
+  default_prompt: "使用 $kdocs-new-product-price 查看可导入的在线盘货单批次。"

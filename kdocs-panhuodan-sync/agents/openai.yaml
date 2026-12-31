@@ -1,0 +1,4 @@
+interface:
+  display_name: "金山盘货单同步"
+  short_description: "筛选金山盘货单，补建批次目录，按样表补齐无公式且含商品图的本地文件"
+  default_prompt: "使用 $kdocs-panhuodan-sync 检查金山盘货单目录，列出缺少的批次文件夹和盘货单。"

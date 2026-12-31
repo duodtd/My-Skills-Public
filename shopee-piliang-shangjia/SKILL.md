@@ -1,8 +1,8 @@
 ---
 name: shopee-piliang-shangjia
-description: 生成和局部更新泰国 Shopee 批量导入表：按店铺生成 31 列 Import xlsx、复核/修改分类、刷新并视觉匹配 SKU 图、填充 O 列、回读验证。用户说“生成导入表”“批量上架表”“Import表”“填充变种图”，或对已有批次要求修改分类、更新 SKU 图时使用；不用于 BigSeller 发布或泰文素材生成。
+description: 生成和局部更新泰国 Shopee 批量导入表：从金山《新品导入信息表》读取店铺、价格和类目，按店铺生成 31 列 Import xlsx、复核/修改分类、刷新并视觉匹配 SKU 图、填充 O 列、回读验证。用户说“生成导入表”“批量上架表”“Import表”“填充变种图”，或对已有批次要求修改分类、更新 SKU 图时使用；不用于 BigSeller 发布或泰文素材生成。
 metadata:
-  version: 2.1.3
+  version: 2.2.0
 ---
 
 # ⭐ [Shopee] 批量上架表
@@ -14,7 +14,8 @@ metadata:
 ## 固定输入与输出
 
 - 批次：`W:\TH1\000盘货单\{批次}\`
-- 模板/店铺/价格/类目：`W:\TH1\自动素材\`
+- 店铺、价格、类目统一读取金山在线 《新品导入信息表》（用 `KDOCS_PRODUCT_FILE_ID` 指定文件，可选用 `KDOCS_PRODUCT_URL` 指定展示链接） 的「店铺表」「价格表」「类目表」。使用已登录的 kdocs-cli，由本技能 scripts/kdocs_inputs.py 只读查询，按工作表名称和表头定位。每次预检或生成均重新读取，单次执行内各店共用同一份数据。读取失败、版本变动或必需表头异常则停止，不下载副本，不回退到本地旧表。只核对分类时可单独调用 read_online(["类目表"])。
+- 模板仍为 `W:\TH1\自动素材\import_template_CN.xlsx`。只运行本技能目录的生成脚本，不使用素材目录的同名旧脚本。
 - 分类覆盖：`W:\TH1\自动素材\workspace\category_override.json`
 - 许可反馈记录：`W:\TH1\自动素材\workspace\category_license_registry.json`
 - 变种图映射：`W:\TH1\自动素材\workspace\o_match_{批次}.json`
@@ -32,12 +33,12 @@ metadata:
 批次号就是用户给定目录的最后一段，包含 `-B` 时必须保留。先运行：
 
 ```powershell
-python scripts/shopee_import_generator.py <批次号> --dry-run
+py -3 -X utf8 scripts/shopee_import_generator.py <批次号> --dry-run
 ```
 
 预检任何错误都是停止条件，不得跳过产品继续生成。常见需处理项：
 
-- SKU 不在价格表，或促销价/重量/长/宽/高缺失：请用户保存或修正价格表后重跑。
+- SKU 不在价格表，或促销价/重量/长/宽/高缺失：报告在线价格表行号、SKU 及缺项。核对云端数据后重跑，不能用历史值或零补齐。
 - 分类未唯一匹配或来源冲突：先按 [references/category-selection.md](references/category-selection.md) 核对同一 ID 的泰文/英文路径、商品详情与实际用途。细分类不确定但父分类明确时，按用户约定选对应父分类下的“其他”；父分类或“其他”路径也无法确定时才给候选确认。不得仅按包含词、最短路径或“其他”两个字猜 ID。
 - 模板不是精确 31 列、店铺名非法/重复、缺少店铺主图：修正源文件后重跑。
 
@@ -46,12 +47,12 @@ python scripts/shopee_import_generator.py <批次号> --dry-run
 预检通过后运行：
 
 ```powershell
-python scripts/shopee_import_generator.py <批次号>
+py -3 -X utf8 scripts/shopee_import_generator.py <批次号>
 ```
 
 脚本在临时目录生成全部店铺文件，回读验证后才替换正式文件；失败时报告 `save_failures` 并尝试恢复旧文件。
 
-读取 `report_{批次}.json`：
+读取 `report_{批次}.json`，确认 `online_source` 中的文档链接、版本和三表记录数。价格、店铺或类目在线更新后，下一次执行会重新读取。
 
 - `status` 必须是 `generated_o_blank`；
 - 各店行数必须一致；
@@ -64,7 +65,7 @@ python scripts/shopee_import_generator.py <批次号>
 使用当前任务的 `work/` 目录，不把临时图片写入批次或成品目录：
 
 ```powershell
-python scripts/prepare_variant_images.py <批次号> --work-dir <当前任务work目录>\variant-images-<批次号>
+py -3 -X utf8 scripts/prepare_variant_images.py <批次号> --work-dir <当前任务work目录>\variant-images-<批次号>
 ```
 
 读取 manifest，按产品逐张使用图像查看工具观察颜色、款式、尺寸和图案，与素材“产品规格”C列对照。将可靠结果写入 `o_match_{批次}.json`。
@@ -76,8 +77,8 @@ python scripts/prepare_variant_images.py <批次号> --work-dir <当前任务wor
 ### 4. 预检并填充 O 列
 
 ```powershell
-python scripts/fill_variant_images.py <批次号> --dry-run
-python scripts/fill_variant_images.py <批次号>
+py -3 -X utf8 scripts/fill_variant_images.py <批次号> --dry-run
+py -3 -X utf8 scripts/fill_variant_images.py <批次号>
 ```
 
 脚本只匹配 `*-Import-{批次}.xlsx`，不会扫描其他批次。如 O 列已有不同 URL，默认停止且不修改任何文件；只有用户明确要覆盖时才使用 `--overwrite`。
